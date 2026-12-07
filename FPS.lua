@@ -1,3 +1,111 @@
+
+-- TEA POT FPS BOOSTER v4.0
+-- FPS Monitor + FPS Cap Menu
+-- Preserves terrain, textures, trees and effects
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+local old = playerGui:FindFirstChild("TeaPotFPS")
+if old then old:Destroy() end
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "TeaPotFPS"
+gui.ResetOnSpawn = false
+gui.Parent = playerGui
+
+local panel = Instance.new("Frame")
+panel.Size = UDim2.fromOffset(250, 190)
+panel.Position = UDim2.fromOffset(12, 12)
+panel.BackgroundColor3 = Color3.fromRGB(20, 24, 32)
+panel.Parent = gui
+
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0, 12)
+corner.Parent = panel
+
+local function makeLabel(text, y, height)
+    local label = Instance.new("TextLabel")
+    label.Size = UDim2.new(1, -16, 0, height)
+    label.Position = UDim2.fromOffset(8, y)
+    label.BackgroundTransparency = 1
+    label.TextColor3 = Color3.fromRGB(100, 255, 150)
+    label.Font = Enum.Font.GothamBold
+    label.TextSize = 15
+    label.TextXAlignment = Enum.TextXAlignment.Left
+    label.Text = text
+    label.Parent = panel
+    return label
+end
+
+local title = makeLabel("TEA POT FPS v4.0", 5, 25)
+local stats = makeLabel("FPS: --", 32, 45)
+local status = makeLabel("FPS Cap: Not set", 78, 25)
+local menuTitle = makeLabel("เลือก FPS Cap:", 105, 22)
+
+local values = {30, 45, 60, 90, 120}
+
+for i, fps in ipairs(values) do
+    local button = Instance.new("TextButton")
+    button.Size = UDim2.fromOffset(43, 32)
+    button.Position = UDim2.fromOffset(8 + (i-1)*47, 135)
+    button.BackgroundColor3 = Color3.fromRGB(45, 65, 85)
+    button.TextColor3 = Color3.new(1, 1, 1)
+    button.Text = tostring(fps)
+    button.TextSize = 14
+    button.Font = Enum.Font.GothamBold
+    button.Parent = panel
+
+    local bc = Instance.new("UICorner")
+    bc.CornerRadius = UDim.new(0, 6)
+    bc.Parent = button
+
+    button.MouseButton1Click:Connect(function()
+        if type(setfpscap) ~= "function" then
+            status.Text = "FPS Cap: Not supported"
+            return
+        end
+
+        local success = pcall(function()
+            setfpscap(fps)
+        end)
+
+        if success then
+            status.Text = "FPS Cap: " .. fps
+        else
+            status.Text = "FPS Cap: Failed"
+        end
+    end)
+end
+
+local frames = 0
+local elapsed = 0
+local totalFrames = 0
+local startTime = os.clock()
+
+RunService.RenderStepped:Connect(function(dt)
+    frames += 1
+    totalFrames += 1
+    elapsed += dt
+
+    if elapsed >= 1 then
+        local fps = frames / elapsed
+        local average = totalFrames / (os.clock() - startTime)
+
+        stats.Text = string.format(
+            "FPS: %.0f | AVG: %.0f",
+            fps, average
+        )
+
+        frames = 0
+        elapsed = 0
+    end
+end)
+
+print("TEA POT FPS BOOSTER v4.0 Loaded")
 -- TEA POT FPS BOOSTER v2.0
 -- Target: 120 FPS
 -- Preserve terrain, trees, textures and visual effects
